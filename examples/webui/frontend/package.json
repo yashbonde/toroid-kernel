@@ -6,7 +6,11 @@
     "build": "node build.mjs"
   },
   "dependencies": {
+    "dompurify": "^3.5.0",
+    "katex": "^0.19.1",
     "markdown-it": "14.3.3",
+    "markdown-it-texmath": "^1.0.0",
+    "mermaid": "^12.3.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.2",
     "prosemirror-keymap": "1.2.3",

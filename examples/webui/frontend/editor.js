@@ -87,17 +87,18 @@ export function makeEditor(host, toolbar, onChange, onSend) {
     onSend();
     return true;
   };
+  const newline = chainCommands(splitListItem(nodes.list_item), baseKeymap.Enter);
   const keys = {
     'Mod-b': toggleMark(marks.strong),
     'Mod-i': toggleMark(marks.em),
     'Mod-z': undo,
     'Mod-y': redo,
     'Shift-Mod-z': redo,
-    'Shift-Enter': submit,
     'Mod-Enter': submit,
     ArrowRight: exitFinalCode('right'),
     ArrowDown: exitFinalCode('down'),
-    Enter: chainCommands(splitListItem(nodes.list_item), baseKeymap.Enter),
+    Enter: newline,
+    'Shift-Enter': newline,
   };
   const plugins = [history(), keymap(keys), keymap(baseKeymap)];
   const fresh = () => EditorState.create({ schema, plugins });
