@@ -344,6 +344,10 @@ Langfuse OTLP endpoint.
 
 Always call `Close()`. It checkpoints the SQLite write-ahead log.
 
+The traces also show where to change the harness. The
+[Code Lattice case study](https://yashbonde.com/pages/code-lattice-toroid.html)
+reads 1,725 tool calls from `sql.db` and proposes five changes to the tools.
+
 ## How the loop works
 
 `Kernel.Run` and `Kernel.Stream` drive the same loop:
