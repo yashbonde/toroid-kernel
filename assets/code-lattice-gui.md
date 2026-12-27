@@ -3,7 +3,8 @@
 A Code Lattice diff for the work that moved `examples/webui` to `examples/gui`,
 added the macOS client and embedded the web assets. It follows the
 [Toroid case study](https://yashbonde.com/pages/code-lattice-toroid.html):
-traffic first, then proposals, then the lattice drawn before and after.
+the structure this PR adds, then the traffic it generated, then what that
+traffic suggests, then the lattice drawn before and after.
 
 Every number below is read from Toroid's own trace store, `~/.toroid/sql.db`.
 The window is every tool call whose arguments name `examples/gui`,
@@ -12,7 +13,55 @@ recorded on `drop-anthropic-add-background-bash` at `85787a6`.
 
 Only counts are reproduced here. No prompts, file contents or command text.
 
-## 1. What the traffic says
+## 1. What this PR adds
+
+48 files, +3,428 / −737: 26 renames, 17 additions, 3 modifications, 2 deletions.
+Most of the diff is movement. The lattice gains two nodes and rewires one.
+
+| Node | Kind | Where | What it is |
+|---|---|---|---|
+| `ToroidCore` | New component | `examples/gui/macos/Sources/ToroidCore/` | 332 lines: `Client.swift` speaks the existing `/api/*` JSON + NDJSON surface, `Models.swift` mirrors the backend's Codable shapes. Moved no server code. |
+| `ToroidApp` | New component | `examples/gui/macos/Sources/ToroidApp/` | 696 lines: `Backend.swift` spawns the Go binary on a free port and parses the launch line, `Chat.swift` / `Sidebar.swift` / `AgentBuilder.swift` / `ToroidApp.swift` are SwiftUI. |
+| `web` | New component | `examples/gui/web/embed.go` | 7 lines: `//go:embed *.html *.js *.css *.svg *.txt`. Replaces the `embed` + `io/fs` pair that lived in `main.go`. |
+| `backend` | Renamed | `examples/webui/main.go` → `examples/gui/backend/main.go` | Same handler set; imports `web.Files` instead of a local `fs.Sub`. |
+| `gui` | Renamed | `examples/webui/` → `examples/gui/` | `*.go` → `backend/`, `static/` → `web/`; `frontend/` keeps its name. |
+| `macos` | New build target | `Makefile` | Builds the Swift app and bundles the Go backend inside `Toroid.app`. |
+
+What the new wiring looks like. The macOS client does not reuse the browser
+client; both talk to the same loopback API, so `ToroidCore` is a second
+consumer of `backend`, not a wrapper around `web`:
+
+```mermaid
+flowchart LR
+    APP[ToroidApp<br/>SwiftUI]:::newcomp --> CORE[ToroidCore<br/>Client + Models]:::newcomp
+    CORE -->|/api/* JSON + NDJSON| BE[gui/backend]:::comp
+    BROW[Browser]:::comp -->|GET /| WEB[gui/web<br/>embedded assets]:::comp
+    BE --> WEB
+    BE --> DB[(~/.toroid/sql.db)]:::res
+    BE --> LOOP[Toroid step loop]:::comp
+
+    classDef newcomp fill:#efe6ff,stroke:#7a4cd9,color:#3d1f7a;
+    classDef comp fill:#f6f6f8,stroke:#6e6e73,color:#1d1d1f;
+    classDef res fill:#e7f6ec,stroke:#2f7d4a,color:#173d26;
+```
+
+`Backend.swift` is the only new coupling: it runs the built binary with
+`-port 0`, reads the `Open Toroid  http://127.0.0.1:<port>/#<key>` line off
+stdout, and passes host and launch key to `Client`. Quitting the app terminates
+the child (`stop()` and `deinit`).
+
+Three things this does not change: no new API route (`main.go`'s handler list is
+byte-identical apart from the `web.Files` swap), no new store table (the
+`webui_*` schema is untouched), and no change to `tools/`, the step loop, or
+`ResolvePath`. That is why the five proposals in section 3 still apply to
+`master`.
+
+The one content change worth naming: `frontend/package.json` gains
+`dompurify`, `katex`, `markdown-it-texmath` and `mermaid`, and
+`frontend/package-lock.json` is regenerated (705 → 1,874 lines). The vendored
+`web/editor.js` bundle is that same build.
+
+## 2. What the traffic says
 
 | | |
 |---|---|
@@ -48,7 +97,7 @@ What `bash` ran, each call in one group (first match wins):
 
 Two groups account for most of it, and the first two proposals move them.
 
-## 2. The proposals
+## 3. The proposals
 
 Each row is one pull request the erosion and evolution loop would open against
 the eight tools. None of them is in this PR.
@@ -142,7 +191,7 @@ program; the output cap applies to the joined result; a guard that reasons
 about tools sees one `bash`. This is a rule to place, not structure to remove,
 so it is left to a person.
 
-## 3. The lattice, before and after
+## 4. The lattice, before and after
 
 Read left to right: what the model was trying to do, the tool it used, the part
 of Toroid that ran it, and what it touched. The intents on the left and the
@@ -220,7 +269,7 @@ What moves, and what does not:
 | Store tables | 5 | 5 |
 | Event kinds | 18 | 18 |
 
-## 4. Caprock: what no proposal moves
+## 5. Caprock: what no proposal moves
 
 Toroid's step loop already holds the shape. Every proposal above leaves these
 as they are.
@@ -248,7 +297,7 @@ One gap remains, and it is the same one the Toroid case study records:
 where `write` may write. That case study's P5 covers it; it is not a change
 here.
 
-## 5. Why this diff is docs only
+## 6. Why the proposals are docs only
 
 The traffic was recorded on `drop-anthropic-add-background-bash` at `85787a6`.
 That commit changed `examples/` and the `Makefile`; it did not change `tools/`,
