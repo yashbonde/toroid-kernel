@@ -14,6 +14,24 @@ import (
 // disk for targeted follow-up reads without burdening every later LLM step.
 const MaxToolOutputChars = 12_000
 
+// HumanBytes renders a byte count for a human reader: exact bytes below 1 KiB,
+// then KiB, MiB, GiB or TiB with one decimal place. Diagnostics prefer
+// "11.7 KiB" to a raw six-digit count.
+func HumanBytes(n int64) string {
+	const unit = 1024
+	if n < unit {
+		return fmt.Sprintf("%d B", n)
+	}
+	units := []string{"KiB", "MiB", "GiB", "TiB"}
+	v := float64(n)
+	i := -1
+	for v >= unit && i+1 < len(units) {
+		v /= unit
+		i++
+	}
+	return fmt.Sprintf("%.1f %s", v, units[i])
+}
+
 // TruncateToolOutput clips s to MaxToolOutputChars. When it truncates, the
 // FULL output is saved under ~/.toroid/sessions/<session>/tool-output/ and the
 // note carries the path — so the model (or a subagent) can read or grep the
@@ -29,13 +47,13 @@ func TruncateToolOutput(a Agent, s string) string {
 			session = id
 		}
 	}
-	note := fmt.Sprintf("\n… [truncated %d of %d bytes]", len(s)-MaxToolOutputChars, len(s))
+	note := fmt.Sprintf("\n… [truncated %s of %s]", HumanBytes(int64(len(s)-MaxToolOutputChars)), HumanBytes(int64(len(s))))
 	if home, err := os.UserHomeDir(); err == nil {
 		dir := filepath.Join(home, ".toroid", "sessions", session, "tool-output")
 		if os.MkdirAll(dir, 0755) == nil {
 			path := filepath.Join(dir, fmt.Sprintf("%d.txt", time.Now().UnixNano()))
 			if os.WriteFile(path, []byte(s), 0644) == nil {
-				note = fmt.Sprintf("\n… [truncated %d of %d bytes — full output: %s]", len(s)-MaxToolOutputChars, len(s), path)
+				note = fmt.Sprintf("\n… [truncated %s of %s — full output: %s]", HumanBytes(int64(len(s)-MaxToolOutputChars)), HumanBytes(int64(len(s))), path)
 			}
 		}
 	}
