@@ -6,7 +6,8 @@ Before you commit or open a pull request, read
 [skills/pr-experience/SKILL.md](skills/pr-experience/SKILL.md) in full and
 follow it. Every pull request produces three things:
 
-1. A PR description with `## Summary`, `## Lattice diff` and `## Validation`.
+1. A PR description with `## Summary`, `## Lattice diff` (node table, wiring and
+   a sankey of how the work ran) and `## Validation`.
 2. A comment on the PR that starts with `## Toroid Experience`: what your own
    tool traffic says Toroid should change, with counts from the trace.
 3. A comment on the
