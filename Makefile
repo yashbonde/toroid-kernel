@@ -2,7 +2,10 @@
 
 BINARY := examples/cli/cli
 
-.PHONY: cli
+.PHONY: cli install-skills
+
+SKILLS_SRC  := $(CURDIR)/skills
+SKILLS_DEST ?= $(HOME)/.agents/skills
 
 # cli — build the smallest CLI binary from examples/cli and report its size
 # plus the delta from the previously built binary (the current ./cli if present).
@@ -22,3 +25,21 @@ cli:
 	else \
 		echo "delta: none (no previous $(BINARY) to compare)"; \
 	fi
+
+# install-skills — link every skills/<name>/SKILL.md into ~/.agents/skills/<name>/
+# so Toroid (and any other harness that reads ~/.agents/skills) discovers them.
+# The destination directory is real and only SKILL.md is a symlink: skill
+# discovery does not follow a symlinked directory. Override with SKILLS_DEST=<dir>.
+install-skills:
+	@for src in $(SKILLS_SRC)/*/SKILL.md; do \
+		[ -f "$$src" ] || continue; \
+		name=$$(basename "$$(dirname "$$src")"); \
+		dest="$(SKILLS_DEST)/$$name/SKILL.md"; \
+		if [ -e "$$dest" ] && [ ! -L "$$dest" ]; then \
+			echo "skip $$name: $$dest exists and is not a symlink"; \
+			continue; \
+		fi; \
+		mkdir -p "$(SKILLS_DEST)/$$name"; \
+		ln -sfn "$$src" "$$dest"; \
+		echo "linked $$name -> $$dest"; \
+	done
