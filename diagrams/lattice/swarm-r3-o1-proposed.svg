@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 470" width="1060" height="470" font-family="-apple-system,BlinkMacSystemFont,SF Pro Text,Arial,sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<path d="M169.0,44.0 C285.5,44.0 285.5,60.0 402.0,60.0 L402.0,164.7 C285.5,164.7 285.5,148.7 169.0,148.7 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,164.7 C285.5,164.7 285.5,180.7 402.0,180.7 L402.0,225.5 C285.5,225.5 285.5,209.5 169.0,209.5 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,209.5 C285.5,209.5 285.5,241.5 402.0,241.5 L402.0,256.5 C285.5,256.5 285.5,224.5 169.0,224.5 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,240.5 C285.5,240.5 285.5,256.5 402.0,256.5 L402.0,301.3 C285.5,301.3 285.5,285.3 169.0,285.3 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,301.3 C285.5,301.3 285.5,301.3 402.0,301.3 L402.0,346.2 C285.5,346.2 285.5,346.2 169.0,346.2 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,362.2 C285.5,362.2 285.5,392.1 402.0,392.1 L402.0,407.0 C285.5,407.0 285.5,377.1 169.0,377.1 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,377.1 C285.5,377.1 285.5,423.0 402.0,423.0 L402.0,438.0 C285.5,438.0 285.5,392.1 169.0,392.1 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,408.1 C285.5,408.1 285.5,346.2 402.0,346.2 L402.0,361.1 C285.5,361.1 285.5,423.0 169.0,423.0 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M169.0,439.0 C285.5,439.0 285.5,361.1 402.0,361.1 L402.0,376.1 C285.5,376.1 285.5,454.0 169.0,454.0 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M415.0,60.0 C539.5,60.0 539.5,84.0 664.0,84.0 L664.0,188.7 C539.5,188.7 539.5,164.7 415.0,164.7 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M415.0,180.7 C539.5,180.7 539.5,188.7 664.0,188.7 L664.0,233.5 C539.5,233.5 539.5,225.5 415.0,225.5 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M415.0,241.5 C539.5,241.5 539.5,279.4 664.0,279.4 L664.0,414.0 C539.5,414.0 539.5,376.1 415.0,376.1 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M415.0,392.1 C539.5,392.1 539.5,233.5 664.0,233.5 L664.0,248.5 C539.5,248.5 539.5,407.0 415.0,407.0 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M415.0,423.0 C539.5,423.0 539.5,248.5 664.0,248.5 L664.0,263.4 C539.5,263.4 539.5,438.0 415.0,438.0 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M677.0,84.0 C789.5,84.0 789.5,68.0 902.0,68.0 L902.0,247.4 C789.5,247.4 789.5,263.4 677.0,263.4 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M677.0,279.4 C789.5,279.4 789.5,247.4 902.0,247.4 L902.0,307.2 C789.5,307.2 789.5,339.2 677.0,339.2 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M677.0,339.2 C789.5,339.2 789.5,323.2 902.0,323.2 L902.0,368.1 C789.5,368.1 789.5,384.1 677.0,384.1 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M677.0,384.1 C789.5,384.1 789.5,384.1 902.0,384.1 L902.0,399.0 C789.5,399.0 789.5,399.0 677.0,399.0 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<path d="M677.0,399.0 C789.5,399.0 789.5,415.0 902.0,415.0 L902.0,430.0 C789.5,430.0 789.5,414.0 677.0,414.0 Z" fill="#b0b0b5" fill-opacity="0.34"/>
+<rect x="156" y="44.0" width="13" height="104.7" rx="2" fill="#0a6cdf"/>
+<text x="148" y="96.3" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Read files  7</text>
+<rect x="156" y="164.7" width="13" height="59.8" rx="2" fill="#0a6cdf"/>
+<text x="148" y="194.6" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Search and inspect  4</text>
+<rect x="156" y="240.5" width="13" height="44.9" rx="2" fill="#0a6cdf"/>
+<text x="148" y="262.9" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Mixed shell  3</text>
+<rect x="156" y="301.3" width="13" height="44.9" rx="2" fill="#0a6cdf"/>
+<text x="148" y="323.8" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Version control  3</text>
+<rect x="156" y="362.2" width="13" height="29.9" rx="2" fill="#0a6cdf"/>
+<text x="148" y="377.1" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Change files  2</text>
+<rect x="156" y="408.1" width="13" height="15.0" rx="2" fill="#0a6cdf"/>
+<text x="148" y="415.6" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Build and verify  1</text>
+<rect x="156" y="439.0" width="13" height="15.0" rx="2" fill="#0a6cdf"/>
+<text x="148" y="446.5" dy=".35em" text-anchor="end" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Trace and report  1</text>
+<rect x="402" y="60.0" width="13" height="104.7" rx="2" fill="#1d1d1f"/>
+<text x="422" y="112.3" dy=".35em" text-anchor="start" font-size="12.5" font-family="SF Mono,Menlo,monospace" font-weight="600" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">read  7</text>
+<rect x="402" y="180.7" width="13" height="44.9" rx="2" fill="#1d1d1f"/>
+<text x="422" y="203.1" dy=".35em" text-anchor="start" font-size="12.5" font-family="SF Mono,Menlo,monospace" font-weight="600" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">grep  3</text>
+<rect x="402" y="241.5" width="13" height="134.6" rx="2" fill="#1d1d1f"/>
+<text x="422" y="308.8" dy=".35em" text-anchor="start" font-size="12.5" font-family="SF Mono,Menlo,monospace" font-weight="600" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">bash  9</text>
+<rect x="402" y="392.1" width="13" height="15.0" rx="2" fill="#1d1d1f"/>
+<text x="422" y="399.6" dy=".35em" text-anchor="start" font-size="12.5" font-family="SF Mono,Menlo,monospace" font-weight="600" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">edit  1</text>
+<rect x="402" y="423.0" width="13" height="15.0" rx="2" fill="#1d1d1f"/>
+<text x="422" y="430.5" dy=".35em" text-anchor="start" font-size="12.5" font-family="SF Mono,Menlo,monospace" font-weight="600" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">write  1</text>
+<rect x="664" y="84.0" width="13" height="179.4" rx="2" fill="#3b4250"/>
+<text x="684" y="173.7" dy=".35em" text-anchor="start" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">File tools  12</text>
+<rect x="664" y="279.4" width="13" height="134.6" rx="2" fill="#3b4250"/>
+<text x="684" y="346.7" dy=".35em" text-anchor="start" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Shell process  9</text>
+<rect x="902" y="68.0" width="13" height="239.2" rx="2" fill="#1f9d48"/>
+<text x="922" y="187.6" dy=".35em" text-anchor="start" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Workspace files  16</text>
+<rect x="902" y="323.2" width="13" height="44.9" rx="2" fill="#1f9d48"/>
+<text x="922" y="345.7" dy=".35em" text-anchor="start" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Repository and GitHub  3</text>
+<rect x="902" y="384.1" width="13" height="15.0" rx="2" fill="#1f9d48"/>
+<text x="922" y="391.6" dy=".35em" text-anchor="start" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Build toolchain  1</text>
+<rect x="902" y="415.0" width="13" height="15.0" rx="2" fill="#1f9d48"/>
+<text x="922" y="422.5" dy=".35em" text-anchor="start" font-size="12.5" font-weight="500" fill="#1d1d1f" stroke="#ffffff" stroke-width="3.2" paint-order="stroke" stroke-linejoin="round">Trace store  1</text>
+<text x="148" y="22" text-anchor="end" font-size="10.5" font-weight="700" letter-spacing=".08em" fill="#6e6e73">INTENT</text>
+<text x="422" y="22" text-anchor="start" font-size="10.5" font-weight="700" letter-spacing=".08em" fill="#6e6e73">TOOL</text>
+<text x="684" y="22" text-anchor="start" font-size="10.5" font-weight="700" letter-spacing=".08em" fill="#6e6e73">RUNS IN</text>
+<text x="922" y="22" text-anchor="start" font-size="10.5" font-weight="700" letter-spacing=".08em" fill="#6e6e73">TOUCHES</text>
+<text x="0" y="22" font-size="0" fill="none">proposed</text>
+</svg>
