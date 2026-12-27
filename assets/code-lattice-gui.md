@@ -218,7 +218,7 @@ What moves, and what does not:
 | Edit argument schemas | 2 | 1 |
 | Guards | 5 | 6 (P5 adds one) |
 | Store tables | 5 | 5 |
-| Event kinds | 20 | 20 |
+| Event kinds | 18 | 18 |
 
 ## 4. Caprock: what no proposal moves
 
