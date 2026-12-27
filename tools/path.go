@@ -14,6 +14,20 @@ import (
 // disk for targeted follow-up reads without burdening every later LLM step.
 const MaxToolOutputChars = 12_000
 
+// HumanBytes renders n bytes in the same units the Makefile's `cli` target
+// prints: raw bytes below 1 KiB, whole KiB below 1 MiB, and one-decimal MiB at
+// or above. It keeps truncation notes short instead of printing raw counts.
+func HumanBytes(n int) string {
+	switch {
+	case n >= 1<<20:
+		return fmt.Sprintf("%d.%dMiB", n/(1<<20), (n%(1<<20))/(1<<20/10))
+	case n >= 1<<10:
+		return fmt.Sprintf("%dKiB", n/(1<<10))
+	default:
+		return fmt.Sprintf("%dB", n)
+	}
+}
+
 // TruncateToolOutput clips s to MaxToolOutputChars. When it truncates, the
 // FULL output is saved under ~/.toroid/sessions/<session>/tool-output/ and the
 // note carries the path — so the model (or a subagent) can read or grep the
@@ -29,13 +43,13 @@ func TruncateToolOutput(a Agent, s string) string {
 			session = id
 		}
 	}
-	note := fmt.Sprintf("\n… [truncated %d of %d bytes]", len(s)-MaxToolOutputChars, len(s))
+	note := fmt.Sprintf("\n… [truncated %s of %s]", HumanBytes(len(s)-MaxToolOutputChars), HumanBytes(len(s)))
 	if home, err := os.UserHomeDir(); err == nil {
 		dir := filepath.Join(home, ".toroid", "sessions", session, "tool-output")
 		if os.MkdirAll(dir, 0755) == nil {
 			path := filepath.Join(dir, fmt.Sprintf("%d.txt", time.Now().UnixNano()))
 			if os.WriteFile(path, []byte(s), 0644) == nil {
-				note = fmt.Sprintf("\n… [truncated %d of %d bytes — full output: %s]", len(s)-MaxToolOutputChars, len(s), path)
+				note = fmt.Sprintf("\n… [truncated %s of %s — full output: %s]", HumanBytes(len(s)-MaxToolOutputChars), HumanBytes(len(s)), path)
 			}
 		}
 	}
