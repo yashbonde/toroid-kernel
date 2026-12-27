@@ -89,6 +89,22 @@ func wrapInLogWidth(x string) string {
 	return b.String()
 }
 
+// HumanBytes renders a byte count as bytes, KiB, MiB, GiB or TiB. Values below
+// 1 KiB are printed exactly; larger values get one decimal place.
+func HumanBytes(n int64) string {
+	if n < 1024 {
+		return fmt.Sprintf("%d B", n)
+	}
+	units := []string{"KiB", "MiB", "GiB", "TiB"}
+	v := float64(n)
+	i := -1
+	for v >= 1024 && i < len(units)-1 {
+		v /= 1024
+		i++
+	}
+	return fmt.Sprintf("%.1f %s", v, units[i])
+}
+
 func LogInfo(msg string, args ...any) {
 	slog.Info(wrapInLogWidth(fmt.Sprintf(msg, args...)))
 }
