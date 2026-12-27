@@ -13,3 +13,9 @@ type Usage struct {
 	PricingOK  bool
 	CostSource string `json:"cost_source,omitempty"`
 }
+
+// Total returns the billed token count across input, output and cache tokens.
+// Reasoning is excluded because providers report it as part of Output.
+func (u Usage) Total() int64 {
+	return u.Input + u.Output + u.CacheRead + u.CacheWrite
+}
