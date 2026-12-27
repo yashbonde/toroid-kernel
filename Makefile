@@ -1,8 +1,10 @@
 # Repo-root targets.
 
 BINARY := examples/cli/cli
+APP := examples/gui/macos
+DESKTOP_APP = $(HOME)/Desktop/Toroid.app
 
-.PHONY: cli
+.PHONY: cli macos
 
 # cli — build the smallest CLI binary from examples/cli and report its size
 # plus the delta from the previously built binary (the current ./cli if present).
@@ -22,3 +24,14 @@ cli:
 	else \
 		echo "delta: none (no previous $(BINARY) to compare)"; \
 	fi
+
+# macos — build the native GUI app and install it as Toroid.app on the Desktop.
+# The Go backend is bundled inside the .app so the bundle is self-contained.
+macos:
+	@cd $(APP) && swift build -c release
+	@rm -rf $(DESKTOP_APP)
+	@mkdir -p $(DESKTOP_APP)/Contents/MacOS
+	@cp $(APP)/.build/release/ToroidApp $(DESKTOP_APP)/Contents/MacOS/ToroidApp
+	@CGO_ENABLED=0 go build -trimpath -o $(DESKTOP_APP)/Contents/MacOS/toroid-backend ./examples/gui/backend
+	@printf '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0">\n<dict>\n\t<key>CFBundleExecutable</key>\n\t<string>ToroidApp</string>\n\t<key>CFBundleIdentifier</key>\n\t<string>com.toroid.gui</string>\n\t<key>CFBundleName</key>\n\t<string>Toroid</string>\n\t<key>CFBundlePackageType</key>\n\t<string>APPL</string>\n\t<key>CFBundleShortVersionString</key>\n\t<string>0.1</string>\n</dict>\n</plist>\n' > $(DESKTOP_APP)/Contents/Info.plist
+	@echo "Toroid.app installed on the Desktop (unsigned — Gatekeeper may ask once)."

@@ -1,4 +1,4 @@
-// Command webui serves Toroid's local, single-user chat workspace.
+// Command backend serves Toroid's local, single-user chat workspace.
 package main
 
 import (
@@ -7,13 +7,11 @@ import (
 	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
-	"embed"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
-	"io/fs"
 	"log"
 	"math"
 	"net"
@@ -25,10 +23,8 @@ import (
 	"time"
 
 	toroid "github.com/yashbonde/toroid-kernel"
+	web "github.com/yashbonde/toroid-kernel/examples/gui/web"
 )
-
-//go:embed static/*
-var assets embed.FS
 
 type app struct {
 	db              *sql.DB
@@ -127,8 +123,7 @@ func (a *app) routes() http.Handler {
 	mux.HandleFunc("PUT /api/chats/{id}/seen", a.seen)
 	mux.HandleFunc("PUT /api/chats/{id}/title", a.rename)
 	mux.HandleFunc("POST /api/chats/{id}/fork", a.fork)
-	files, _ := fs.Sub(assets, "static")
-	mux.Handle("GET /", http.FileServerFS(files))
+	mux.Handle("GET /", http.FileServerFS(web.Files))
 	slots := make(chan struct{}, 12)
 	protected := http.NewCrossOriginProtection().Handler(mux)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

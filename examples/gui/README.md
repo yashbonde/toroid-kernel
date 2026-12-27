@@ -3,7 +3,7 @@
 From the repository root, start the server and open the private loopback link it prints.
 
 ```sh
-go run ./examples/webui
+go run ./examples/gui/backend
 ```
 
 The default port is 8787. Use `-port 0` to pick an available port. The private link pairs the browser with this workspace and port for 30 days, including across server restarts. When opening the plain address in a new browser, paste the printed link into **Connect this browser**. The frontend is embedded in the Go binary and runs without a Node build.
@@ -41,6 +41,6 @@ Computer tools operate in the chat’s working directory. Web turns support fore
 The repository includes the browser bundle for ProseMirror and Markdown-it. After editing the composer source or updating dependencies, rebuild it from the repository root.
 
 ```sh
-npm --prefix examples/webui/frontend ci
-npm --prefix examples/webui/frontend run build
+npm --prefix examples/gui/frontend ci
+npm --prefix examples/gui/frontend run build
 ```
