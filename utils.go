@@ -57,6 +57,23 @@ func init() {
 	}
 }
 
+// TruncateRunes clips s to at most max runes, appending "…" when runes are
+// dropped. The cut lands on a rune boundary, so multi-byte UTF-8 stays valid.
+// A non-positive max returns the empty string.
+func TruncateRunes(s string, max int) string {
+	if max <= 0 {
+		return ""
+	}
+	runes := []rune(s)
+	if len(runes) <= max {
+		return s
+	}
+	if max == 1 {
+		return "…"
+	}
+	return string(runes[:max-1]) + "…"
+}
+
 // takes the string and adds new lines in places that would exceed the terminal width
 func wrapInLogWidth(x string) string {
 	indent := strings.Repeat(" ", logPrefix)
