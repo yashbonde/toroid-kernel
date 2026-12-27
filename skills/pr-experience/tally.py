@@ -154,12 +154,12 @@ def classify(command):
     """One group for a whole bash command, plus whether it chains commands."""
     body = re.sub(r"<<-?\s*['\"]?(\w+)['\"]?.*?\n\1\b", " ", command, flags=re.S)  # drop heredoc bodies
     parts = [p for p in re.split(r"&&|\|\||;|\n", body) if p.strip()]
-    chained = len(parts) > 1
     groups = []
     for part in parts:
         g = segment_group(part.split("|")[0])
         if g:
             groups.append(g)
+    chained = len(groups) > 1  # `cd x && go test` is one command: cd and echo are filler
     if not groups:
         return "other", chained
     uniq = set(groups)
