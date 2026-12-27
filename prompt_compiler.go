@@ -102,6 +102,7 @@ later edit can never assume an earlier one has landed if their order matters.
 
 Search protocol:
 - Use the search tool for code search: a regex over the workspace files, returned as path:line: text. Do not shell out to rg/grep/find/ls.
+- To find files by name, use search with names set; to list one directory, use read on it.
 - One search per distinct question. Stop when you have the answer.
 - Do not re-search the same query.
 
@@ -206,7 +207,7 @@ Use for git, build, tests, and commands without a dedicated tool. Each call star
 Use a repository-relative path. Specify offset and limit when the relevant range is known. Text is line-numbered; images and PDFs are returned as attachments. Reads are capped at 2000 lines and media at 5 MiB. Prefer this over cat/head/tail/sed -n via bash.`
 	case "search":
 		return `Search the workspace with a regular expression, printing each match as path:line: text.
-Use for locating code or text instead of rg/grep/find/ls via bash. Search a directory (default the working directory) or a single file; filter by file-name glob with include. Bounded to maxResults (default 200) matches.`
+Use for locating code or text instead of rg/grep/find/ls via bash. Search a directory (default the working directory) or a single file; filter by file-name glob with include. Set names to match the pattern against file paths and list the files instead of searching their contents. In a git work tree, files ignored by .gitignore are skipped. Bounded to maxResults (default 200) matches.`
 	case "edit":
 		return `Replace exact text in a file.
 Use a repository-relative path. oldText must match exactly and uniquely; include surrounding text to disambiguate and omit read's line-number prefix. Prefer multiedit when several replacements belong together.`
