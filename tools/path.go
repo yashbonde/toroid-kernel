@@ -29,17 +29,39 @@ func TruncateToolOutput(a Agent, s string) string {
 			session = id
 		}
 	}
-	note := fmt.Sprintf("\n… [truncated %d of %d bytes]", len(s)-MaxToolOutputChars, len(s))
+	note := fmt.Sprintf("\n… [truncated %s of %s]", HumanBytes(len(s)-MaxToolOutputChars), HumanBytes(len(s)))
 	if home, err := os.UserHomeDir(); err == nil {
 		dir := filepath.Join(home, ".toroid", "sessions", session, "tool-output")
 		if os.MkdirAll(dir, 0755) == nil {
 			path := filepath.Join(dir, fmt.Sprintf("%d.txt", time.Now().UnixNano()))
 			if os.WriteFile(path, []byte(s), 0644) == nil {
-				note = fmt.Sprintf("\n… [truncated %d of %d bytes — full output: %s]", len(s)-MaxToolOutputChars, len(s), path)
+				note = fmt.Sprintf("\n… [truncated %s of %s — full output: %s]", HumanBytes(len(s)-MaxToolOutputChars), HumanBytes(len(s)), path)
 			}
 		}
 	}
 	return s[:MaxToolOutputChars] + note
+}
+
+// HumanBytes renders a byte count as a short human-readable size: plain bytes
+// below 1 KiB, then KiB, MiB, GiB or TiB with a single decimal place that is
+// dropped when it is zero (e.g. "980", "1.5 KiB", "12 MiB"). It keeps the
+// truncation notes readable when an output is many megabytes.
+func HumanBytes(n int) string {
+	if n < 1024 {
+		return fmt.Sprintf("%d B", n)
+	}
+	units := []string{"KiB", "MiB", "GiB", "TiB"}
+	value := float64(n)
+	unit := units[0]
+	for _, u := range units {
+		value /= 1024
+		unit = u
+		if value < 1024 {
+			break
+		}
+	}
+	s := strings.TrimRight(strings.TrimRight(fmt.Sprintf("%.1f", value), "0"), ".")
+	return s + " " + unit
 }
 
 // ResolvePath expands a leading "~/" to the user's home directory and makes
