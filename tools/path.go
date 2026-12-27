@@ -29,13 +29,13 @@ func TruncateToolOutput(a Agent, s string) string {
 			session = id
 		}
 	}
-	note := fmt.Sprintf("\n… [truncated %d of %d bytes]", len(s)-MaxToolOutputChars, len(s))
+	note := fmt.Sprintf("\n… [truncated %s of %s]", HumanBytes(int64(len(s)-MaxToolOutputChars)), HumanBytes(int64(len(s))))
 	if home, err := os.UserHomeDir(); err == nil {
 		dir := filepath.Join(home, ".toroid", "sessions", session, "tool-output")
 		if os.MkdirAll(dir, 0755) == nil {
 			path := filepath.Join(dir, fmt.Sprintf("%d.txt", time.Now().UnixNano()))
 			if os.WriteFile(path, []byte(s), 0644) == nil {
-				note = fmt.Sprintf("\n… [truncated %d of %d bytes — full output: %s]", len(s)-MaxToolOutputChars, len(s), path)
+				note = fmt.Sprintf("\n… [truncated %s of %s — full output: %s]", HumanBytes(int64(len(s)-MaxToolOutputChars)), HumanBytes(int64(len(s))), path)
 			}
 		}
 	}
@@ -77,4 +77,21 @@ func MediaType(path string) (mediaType string, ok bool) {
 		return "application/pdf", true
 	}
 	return "", false
+}
+
+// HumanBytes renders a byte count as a compact human-readable string, using
+// binary (1024-based) units: 512 → "512 B", 1500 → "1.5 KiB", 2_100_000 →
+// "2.0 MiB". It is used in truncation notes so a clipped result reports its size
+// in a form a reader can judge at a glance.
+func HumanBytes(n int64) string {
+	const unit = 1024
+	if n < unit {
+		return fmt.Sprintf("%d B", n)
+	}
+	div, exp := int64(unit), 0
+	for m := n / unit; m >= unit; m /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", float64(n)/float64(div), "KMGTPE"[exp])
 }
