@@ -89,6 +89,22 @@ func wrapInLogWidth(x string) string {
 	return b.String()
 }
 
+// TruncateMiddle shortens s to at most max runes by replacing the middle with
+// "…", keeping both ends visible. This suits identifiers and paths where the
+// distinguishing part is often a prefix or suffix ("/a/b/…/z.go").
+func TruncateMiddle(s string, max int) string {
+	r := []rune(s)
+	if max <= 0 || len(r) <= max {
+		return s
+	}
+	if max <= 1 {
+		return "…"
+	}
+	keep := max - 1 // one rune for the ellipsis
+	front := keep - keep/2
+	return string(r[:front]) + "…" + string(r[len(r)-(keep-front):])
+}
+
 func LogInfo(msg string, args ...any) {
 	slog.Info(wrapInLogWidth(fmt.Sprintf(msg, args...)))
 }
