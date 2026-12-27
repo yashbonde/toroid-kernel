@@ -1,0 +1,24 @@
+flowchart LR
+    I_READ[Read files]:::intent --> T_READ[read 106]:::newtool
+    I_BUILD[Build and verify]:::intent --> T_BUILD[build 63]:::newtool
+    I_CHANGE[Change files]:::intent --> T_EDIT[edit 40]:::newtool
+    I_SEARCH[Search and inspect]:::intent --> T_BASH[bash 28]:::tool
+    I_CHANGE --> T_WRITE[write 11]:::tool
+
+    T_READ --> C_FILES[File tools]:::comp
+    T_EDIT --> C_FILES
+    T_WRITE --> C_FILES
+    T_BUILD --> C_BUILD[Build runner]:::newcomp
+    T_BASH --> C_SHELL[Shell process]:::comp
+
+    C_FILES --> R_WS[Workspace files]:::res
+    C_BUILD --> R_TOOL[Build toolchain]:::res
+    C_BUILD --> R_WS
+    C_SHELL --> R_TOOL
+
+    classDef intent fill:#e8f0fe,stroke:#315ea8,color:#172b4d;
+    classDef tool fill:#f6f6f8,stroke:#6e6e73,color:#1d1d1f;
+    classDef newtool fill:#efe6ff,stroke:#7a4cd9,color:#3d1f7a;
+    classDef comp fill:#ececf0,stroke:#3b4250,color:#1d1d1f;
+    classDef newcomp fill:#efe6ff,stroke:#7a4cd9,color:#3d1f7a;
+    classDef res fill:#e7f6ec,stroke:#2f7d4a,color:#173d26;
