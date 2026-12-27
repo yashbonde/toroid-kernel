@@ -108,3 +108,52 @@ func writeSkillFile(t *testing.T, path, content string) {
 		t.Fatal(err)
 	}
 }
+
+// TestDiscoverSkillsFollowsSymlinkedDir verifies a skill directory that is a
+// symlink (as created by `make install-skills` when a whole dir is linked) is
+// discovered: os.ReadDir reports IsDir()==false for it, so discovery must stat
+// the target.
+func TestDiscoverSkillsFollowsSymlinkedDir(t *testing.T) {
+	tmp := t.TempDir()
+	real := filepath.Join(tmp, "real", "linked")
+	if err := os.MkdirAll(real, 0755); err != nil {
+		t.Fatal(err)
+	}
+	writeSkillFile(t, filepath.Join(real, "SKILL.md"), "---\nname: linked\ndescription: via symlink\n---\n")
+
+	skillsDir := filepath.Join(tmp, "agents")
+	if err := os.MkdirAll(skillsDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(real, filepath.Join(skillsDir, "linked")); err != nil {
+		t.Skipf("symlinks unsupported: %v", err)
+	}
+
+	metas := discoverSkillsFrom([]string{skillsDir})
+	if len(metas) != 1 || metas[0].Name != "linked" {
+		t.Fatalf("discoverSkillsFrom = %v, want the symlinked skill", metas)
+	}
+}
+
+// TestDiscoverSkillsIncludesProjectDir verifies the project's own skills/
+// directory is scanned, and that it wins a name collision against the user dirs.
+func TestDiscoverSkillsIncludesProjectDir(t *testing.T) {
+	workDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(workDir, "skills", "proj"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	projectPath := filepath.Join(workDir, "skills", "proj", "SKILL.md")
+	writeSkillFile(t, projectPath, "---\nname: proj\ndescription: project skill\n---\n")
+
+	// The project dir must be scanned first so it wins over a same-named user skill.
+	userDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(userDir, "proj"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	writeSkillFile(t, filepath.Join(userDir, "proj", "SKILL.md"), "---\nname: proj\ndescription: user skill\n---\n")
+
+	metas := discoverSkillsFrom([]string{filepath.Join(workDir, "skills"), userDir})
+	if len(metas) != 1 || metas[0].Path != projectPath || metas[0].Description != "project skill" {
+		t.Fatalf("discoverSkillsFrom = %v, want the project skill winning", metas)
+	}
+}
