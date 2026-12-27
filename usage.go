@@ -13,3 +13,8 @@ type Usage struct {
 	PricingOK  bool
 	CostSource string `json:"cost_source,omitempty"`
 }
+
+// Total is the sum of every token counter on the usage record.
+func (u Usage) Total() int64 {
+	return u.Input + u.Output + u.Reasoning + u.CacheRead + u.CacheWrite
+}
