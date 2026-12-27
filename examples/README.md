@@ -19,7 +19,7 @@ go run ./examples/<name>
 |--------------|-------------------------------------------|----------|
 | `running`    | The one example to read first: blocking run + streaming run, lifecycle events, loop guards, synchronous + background delegation, multimodal input, structured output (after tools and single-turn), and OTEL span export | `NewKernel`, `Run`, `Stream`, `On(EventPreToolUse/PostToolUse/TurnCost/SubagentStart/TaskCompleted/MasterIdle)`, `WithSchema`, `GenerateSchema`, `MaxIter`, `MaxRepeatCalls`, `RunSubagent`, `SpawnBackground`, `Save`, `OTELSpans`, `ListSessions`, `RunningCostUSD`, `Close` |
 | `cli` | Interactive, pretty-printing chat REPL — plus a `--run` flag that emits every event as NDJSON on stdout, wrappable as a subprocess from any language | `NewKernel`, `On(EventPreToolUse/PostToolUse/Reasoning)`, `OnAll`, `Run`, `RunningCostUSD`, JSON-encoded `Event` |
-| [`webui`](webui/) | Local streaming chat, inline comments, pinned history, and an agent builder | `NewStore`, `WithTextDeltas`, `Config.Resume` |
+| [`gui`](gui/) | Local streaming chat, inline comments, pinned history, and an agent builder (`gui/backend` Go server + `gui/web` browser client; future native clients live alongside) | `NewStore`, `WithTextDeltas`, `Config.Resume` |
 | `usage-with-mcp` | Connect to a remote MCP server (Slack's hosted server) and let the model call its tools alongside the built-ins | `Config.MCPServers`, `tools.MCPServerConfig`, `tools.ConnectMCPServer` |
 | `e2e-test` | Offline integration fixture: discovered skill, local MCP server, host/core/subagent tools, structured output, and a cache-stable system/tool prefix | `FauxStep`, `Config.MCPServers`, `Config.IncludeSubagentTools`, `WithSchema` |
 

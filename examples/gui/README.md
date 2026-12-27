@@ -3,7 +3,7 @@
 From the repository root, start the server and open the private loopback link it prints.
 
 ```sh
-go run ./examples/webui
+go run ./examples/gui/backend
 ```
 
 The default port is 8787. Use `-port 0` to pick an available port. The private link pairs the browser with this workspace and port for 30 days, including across server restarts. When opening the plain address in a new browser, paste the printed link into **Connect this browser**. The frontend is embedded in the Go binary and runs without a Node build.
@@ -22,7 +22,7 @@ Use the pencil beside a chat title to rename it. **Fork** below a message or ins
 
 Consecutive tool calls appear in a collapsed group. Expand it and select a call to inspect its arguments and output.
 
-Replies render Markdown as text arrives. **Aa** opens formatting for text, links, lists, quotes, and code. Enter inserts a new line. Shift+Enter and Cmd+Enter (Ctrl+Enter elsewhere) send the message. At the end of a trailing code block, Right or Down moves into a new paragraph. At the bottom, the transcript follows the reply. Scroll up to read, or select a passage to open its comment input. Enter places the comment in the right margin beside the selected passage. Click the quote on a card to return to its source. Pending comments also appear inside the composer, where you can edit the note or remove it before sending. This browser saves pending comments per chat across refreshes. The composer includes each quote and comment once, in the next accepted message. Sent comments stay in the margin as read-only notes marked **Resolved**. Use the speech bubble in the chat header to hide or show the margin and passage highlights. Each chat remembers its visibility setting in this browser. **Latest** returns to the live end of the conversation. The square button stops the current reply.
+Replies render Markdown as text arrives. **Aa** opens formatting for text, links, lists, quotes, and code. Enter and Shift+Enter insert a new line. Cmd+Enter (Ctrl+Enter elsewhere) sends the message. At the end of a trailing code block, Right or Down moves into a new paragraph. At the bottom, the transcript follows the reply. Scroll up to read, or select a passage to open its comment input. Enter places the comment in the right margin beside the selected passage. Click the quote on a card to return to its source. Pending comments also appear inside the composer, where you can edit the note or remove it before sending. This browser saves pending comments per chat across refreshes. The composer includes each quote and comment once, in the next accepted message. Sent comments stay in the margin as read-only notes marked **Resolved**. Use the speech bubble in the chat header to hide or show the margin and passage highlights. Each chat remembers its visibility setting in this browser. **Latest** returns to the live end of the conversation. The square button stops the current reply.
 
 The address bar follows the active chat, including when switching panes. Back and Forward revisit chat selections. Reloading restores the pane layout and reconnects to running replies. Switching chats, closing a pane, or leaving the page lets generation continue on the local server. A pulsing green dot marks a finished reply until you view its chat.
 
@@ -41,6 +41,6 @@ Computer tools operate in the chat’s working directory. Web turns support fore
 The repository includes the browser bundle for ProseMirror and Markdown-it. After editing the composer source or updating dependencies, rebuild it from the repository root.
 
 ```sh
-npm --prefix examples/webui/frontend ci
-npm --prefix examples/webui/frontend run build
+npm --prefix examples/gui/frontend ci
+npm --prefix examples/gui/frontend run build
 ```

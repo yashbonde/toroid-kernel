@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const result = await build({
   entryPoints: ['editor.js'],
-  outfile: '../static/editor.js',
+  outfile: '../web/editor.js',
   bundle: true,
   minify: true,
   format: 'esm',
@@ -34,4 +34,4 @@ for (const dir of [...packages].sort()) {
       (await readFile(path.join(dir, license), 'utf8')).trim(),
   );
 }
-await writeFile('../static/editor-LICENSES.txt', notices.join('\n\n') + '\n');
+await writeFile('../web/editor-LICENSES.txt', notices.join('\n\n') + '\n');

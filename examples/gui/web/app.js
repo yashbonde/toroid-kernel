@@ -684,7 +684,7 @@ function composerComment(c, noteInMargin, number, submitting) {
     positionComments();
   };
   field.onkeydown = (event) => {
-    if (!event.isComposing && event.key === 'Enter' && (event.metaKey || event.ctrlKey || event.shiftKey)) {
+    if (!event.isComposing && event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       if (!view.busy) send();
     }
