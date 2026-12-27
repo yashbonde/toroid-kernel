@@ -89,6 +89,23 @@ func wrapInLogWidth(x string) string {
 	return b.String()
 }
 
+// ellipsize shortens s to at most max runes, ending in "..." when it cuts.
+// It counts runes, not bytes, so multi-byte characters are never split and the
+// result stays valid UTF-8.
+func ellipsize(s string, max int) string {
+	if max <= 0 {
+		return ""
+	}
+	r := []rune(s)
+	if len(r) <= max {
+		return s
+	}
+	if max <= 3 {
+		return string(r[:max])
+	}
+	return string(r[:max-3]) + "..."
+}
+
 func LogInfo(msg string, args ...any) {
 	slog.Info(wrapInLogWidth(fmt.Sprintf(msg, args...)))
 }
@@ -103,9 +120,7 @@ func PrettyPrintHistory(kernel *Kernel) {
 	indent := strings.Repeat(" ", logPrefix)
 	for _, msg := range kernel.History {
 		message := indent + colorGray + string(msg.Role) + colorReset + ": " + strings.ReplaceAll(fmt.Sprintf("%v", msg.Parts), "\n", "\\n")
-		if len(message) > logWidth {
-			message = message[:logWidth-3] + "..."
-		}
+		message = ellipsize(message, logWidth)
 		b.WriteString(fmt.Sprintf("%s\n", message))
 	}
 	fmt.Fprint(os.Stdout, b.String())
