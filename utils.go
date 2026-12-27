@@ -160,6 +160,22 @@ func ApplyDefaultDataTypes(cfg any) {
 	}
 }
 
+// HumanBytes formats a byte count as a short human-readable string with a
+// binary unit (B, KiB, MiB, GiB, TiB). It is the shared formatter for size
+// messages, so call sites do not each grow their own rounding logic.
+func HumanBytes(n int64) string {
+	const unit = 1024
+	if n < unit {
+		return fmt.Sprintf("%d B", n)
+	}
+	div, exp := int64(unit), 0
+	for v := n / unit; v >= unit; v /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", float64(n)/float64(div), "KMGTPE"[exp])
+}
+
 // ToroidHome returns ~/.toroid, creating it if needed. The location can be
 // relocated by setting the TOROID_HOME environment variable (analogous to
 // CODEX_HOME / CLAUDE_CONFIG_DIR); the value is used verbatim as the data
