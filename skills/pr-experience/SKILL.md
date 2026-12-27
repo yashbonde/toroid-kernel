@@ -8,16 +8,17 @@ description: Use when committing, opening or updating a pull request in toroid-k
 Every pull request in this repository produces three things, in this order:
 
 1. A **PR description** with a *lattice diff*: the nodes this PR adds, changes
-   or removes, and a sankey of how the work ran.
+   or removes, and two sankey diagrams of how the work ran, current and
+   proposed.
 2. A **comment on the PR** titled `Toroid Experience`: what your own tool
    traffic during this work says Toroid should change.
 3. A **comment on the tracking issue**,
    [#20](https://github.com/yashbonde/toroid-kernel/issues/20), that lists those
    proposals and links to the comment from step 2.
 
-A script, `skills/pr-experience/tally.py`, reads your session's trace and
-prints the sankey and both comments. You write the Summary, the node table and
-the wiring. You do not count anything by hand.
+A script, `skills/pr-experience/tally.py`, reads your session's trace, draws
+the two sankeys and prints both comments. You write the Summary, the node table
+and the wiring. You do not count or draw anything by hand.
 
 Follow the five steps in order. Do not finish until all three outputs exist.
 
@@ -59,11 +60,18 @@ that you have not used before. The command that runs the script is itself a
 tool call that contains the marker; that is how the script finds your session
 among every session on the machine. It works under Toroid and under opencode.
 
+The script also draws the two sankeys as SVG files,
+`diagrams/lattice/<branch>-current.svg` and `-proposed.svg`, commits them on
+your branch with the message `docs(diagrams): add lattice sankey for <branch>`
+and pushes. GitHub can only show an image that is in the repository, so this
+commit is part of every pull request. Your work must already be committed
+(step 1) before you run the script; it refuses to run on `master`.
+
 The file has four blocks:
 
 | Block | What it is | What you do with it |
 |---|---|---|
-| 1 | "How this work ran" and a `sankey-beta` diagram | Paste into the PR description, unchanged |
+| 1 | "How this work ran", the two sankey images, and the size line | Paste into the PR description, unchanged |
 | 2 | The whole `Toroid Experience` comment | Post on the PR |
 | 3 | The comment for issue 20 | Fill in two fields, post on the issue |
 | 4 | Your `bash` calls sorted into groups, with examples | Read it. Do not paste it |
@@ -74,7 +82,7 @@ expected: do not run it again to "update" the numbers.
 If the script exits with `no session contains the marker`, you are under a
 harness it does not know. Then build the same blocks by hand from that
 harness's own trace, write `counted from the conversation` as the source if you
-have no trace, and leave the sankey out.
+have no trace, and leave the sankeys out.
 
 ## 3. Write the PR description
 
@@ -108,7 +116,15 @@ flowchart LR
 
 **Does not change:** the 12,000-character cap, the saved full output, the tool schemas.
 
-How this work ran: 38 tool calls, 1 session, harness `toroid`, ... (block 1 of tally.md, pasted unchanged, with its sankey diagram)
+How this work ran: 38 tool calls, 1 session, harness `toroid`, model `deepseek/deepseek-v4.1-flash`, source `trace store`.
+
+**Current**: what the agent tried to do → tool → part of the harness that ran it → what it touched:
+
+![lattice, current](https://raw.githubusercontent.com/yashbonde/toroid-kernel/<commit>/diagrams/lattice/<branch>-current.svg)
+
+**Proposed**: same intents and resources, new wiring in the middle; purple is what moves (10 of 28 `bash` calls):
+
+![lattice, proposed](https://raw.githubusercontent.com/yashbonde/toroid-kernel/<commit>/diagrams/lattice/<branch>-proposed.svg)
 
 ## Validation
 
@@ -119,8 +135,10 @@ How this work ran: 38 tool calls, 1 session, harness `toroid`, ... (block 1 of t
 
 The lattice diff has five parts, always in this order:
 
-1. **The size line.** Take it from `git diff --shortstat origin/master...HEAD`
-   and write it as `<files> files, +<added> / −<removed>.`
+1. **The size line.** The last line of block 1 gives it, measured before the
+   sankey commit, as git prints it (`2 files changed, 42 insertions(+), 2
+   deletions(-)`). Write it as `2 files, +42 / −2.` Do not count the two SVG
+   files.
 2. **The node table.** One row per node this PR touches.
    - A node is a named part of the code that a reader can point at: a
      function, a method, a type, a tool, a flag, a package, a build target, a
@@ -140,9 +158,11 @@ The lattice diff has five parts, always in this order:
    place of the diagram.
 4. **`Does not change`.** One line that names two or three nearby things a
    reviewer might worry about and that you checked are untouched.
-5. **The sankey.** Block 1 of `tally.md`: the sentence that starts
-   `How this work ran:` and the `sankey-beta` diagram. Paste both unchanged. Do
-   not edit a number or a label in the diagram.
+5. **The two sankeys.** Block 1 of `tally.md`, from the sentence that starts
+   `How this work ran:` to the second image. Paste it unchanged: both
+   `**Current**` and `**Proposed**` lines, both image links, in that order. Do
+   not edit the URLs. Leave out the last line in parentheses; it is a note for
+   you.
 
 Apart from block 1, nothing about your tool calls goes in the PR description.
 No proposals, no `Evolution`, `Erosion` or `Caprock` there.
@@ -234,8 +254,14 @@ These are mistakes agents made while following earlier versions of this skill.
   `--head "$(git branch --show-current)"` flag in step 3 avoids that.
 - **A helper that nothing calls has no wiring.** Write `No new wiring.` Do not
   draw a diagram of a node connected to nothing.
-- **Do not invent a second diagram** for the proposals. The sankey in the PR
-  description is the only traffic diagram.
+- **Do not draw a sankey yourself**, in mermaid or any other form, and do not
+  edit the SVG files. The two images from the script are the only traffic
+  diagrams. Both are always present, even when no proposal moves a call.
+- **Do not stage or amend the sankey commit.** The script commits and pushes
+  the two SVG files itself. If it says it could not push, push the branch and
+  run it again with a new marker.
+- **The PR will show two commits**: yours and `docs(diagrams): add lattice
+  sankey ...`. That is expected.
 - **The order matters.** The PR must exist before the experience comment, and
   the experience comment must exist before the issue comment, because each one
   links to the one before.
@@ -247,7 +273,8 @@ Check each line against GitHub, not against your memory. Fix what is missing.
 - [ ] The work is on a branch, not `master`, and the branch is pushed.
 - [ ] The PR body has exactly `## Summary`, `## Lattice diff`, `## Validation`.
 - [ ] `## Lattice diff` has the size line, the node table, a wiring diagram or
-      `No new wiring.`, the `Does not change` line, and the sankey.
+      `No new wiring.`, the `Does not change` line, and two sankey images,
+      current then proposed.
 - [ ] The PR has one comment that starts with `## Toroid Experience`.
 - [ ] Issue 20 has one comment that starts with `### From #<your PR number>`
       and contains the URL of that PR comment.
