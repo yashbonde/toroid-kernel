@@ -13,3 +13,10 @@ type Usage struct {
 	PricingOK  bool
 	CostSource string `json:"cost_source,omitempty"`
 }
+
+// TotalTokens is the count of tokens the step consumed: input, output, and
+// reasoning. Cache reads and writes are reported separately on the struct
+// because they are priced at their own rates.
+func (u Usage) TotalTokens() int64 {
+	return u.Input + u.Output + u.Reasoning
+}
