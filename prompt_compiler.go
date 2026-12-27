@@ -101,13 +101,14 @@ call depends on another's result, or when several calls mutate the same file
 later edit can never assume an earlier one has landed if their order matters.
 
 Search protocol:
-- Use bash with rg/grep for code search (not read).
+- Use the search tool for code search: a regex over the workspace files, returned as path:line: text. Do not shell out to rg/grep/find/ls.
 - One search per distinct question. Stop when you have the answer.
 - Do not re-search the same query.
 
 Bash protocol:
 - Use repository-relative paths. No cd.
-- Chain commands with && for atomicity.
+- One command per call, so a failure names the step that failed; reserve && only for steps that must be atomic.
+- Do not print files with cat/head/tail/sed -n; use read.
 - Timeout: 120s default. Long-running → background with subagent_async.
 
 # Mandatory Verification Checkpoints
@@ -199,10 +200,13 @@ func toolDescription(name string) string {
 	switch name {
 	case "bash":
 		return `Run a non-interactive shell command in the working directory.
-Use for git, search, build, tests, and commands without a dedicated tool. Each call starts a fresh shell; use repository-relative paths and do not cd to the working directory. Default timeout is 120 seconds. Output beyond 12k characters is saved for targeted follow-up reads.`
+Use for git, build, tests, and commands without a dedicated tool. Each call starts a fresh shell; use repository-relative paths and do not cd to the working directory. One command per call — do not chain unrelated commands with && or ;, so a failure names the step that failed. Do not print files with cat/head/tail/sed -n or search with rg/grep/find/ls: use read and search. Default timeout is 120 seconds. Output beyond 12k characters is saved for targeted follow-up reads.`
 	case "read":
 		return `Read a file, directory, or bounded line range.
-Use a repository-relative path. Specify offset and limit when the relevant range is known. Text is line-numbered; images and PDFs are returned as attachments. Reads are capped at 2000 lines and media at 5 MiB.`
+Use a repository-relative path. Specify offset and limit when the relevant range is known. Text is line-numbered; images and PDFs are returned as attachments. Reads are capped at 2000 lines and media at 5 MiB. Prefer this over cat/head/tail/sed -n via bash.`
+	case "search":
+		return `Search the workspace with a regular expression, printing each match as path:line: text.
+Use for locating code or text instead of rg/grep/find/ls via bash. Search a directory (default the working directory) or a single file; filter by file-name glob with include. Bounded to maxResults (default 200) matches.`
 	case "edit":
 		return `Replace exact text in a file.
 Use a repository-relative path. oldText must match exactly and uniquely; include surrounding text to disambiguate and omit read's line-number prefix. Prefer multiedit when several replacements belong together.`

@@ -261,6 +261,7 @@ func NewKernel(ctx context.Context, cfg Config) (*Kernel, error) {
 		k.Tools.Register(tools.NewBashTool(k, toolDescription("bash")))
 		k.Tools.Register(tools.NewEditTool(k, toolDescription("edit")))
 		k.Tools.Register(tools.NewMultiEditTool(k, toolDescription("multiedit")))
+		k.Tools.Register(tools.NewSearchTool(k, toolDescription("search")))
 	}
 	if cfg.IncludeSubagentTools {
 		k.Tools.Register(tools.NewSubagentTool(k, toolDescription("subagent")))
@@ -283,7 +284,7 @@ func NewKernel(ctx context.Context, cfg Config) (*Kernel, error) {
 	// one explicitly in their prompt.
 	var skills []SkillMeta
 	if cfg.LoadSkills == nil || *cfg.LoadSkills {
-		skills, _ = discoverSkills()
+		skills, _ = discoverSkills(cfg.WorkDir)
 		if len(skills) > 0 {
 			k.Tools.Register(tools.NewSkillTool(k, toolDescription("skill")))
 		}

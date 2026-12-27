@@ -40,19 +40,25 @@ func agentsSkillsDir() (string, error) {
 	return filepath.Join(home, ".agents", "skills"), nil
 }
 
-// discoverSkills scans both ~/.toroid/skills (flat *.md files) and
-// ~/.agents/skills (nested <name>/SKILL.md directories) for skill files and
-// parses only their frontmatter (name, description) — never the full body — so
-// startup cost stays proportional to the number of skills, not their combined
-// size. A failure resolving the toroid dir is fatal (as before); an absent or
-// unreadable ~/.agents/skills is skipped. When the same name appears in both
-// sources the toroid dir wins (it is scanned first).
-func discoverSkills() ([]SkillMeta, error) {
+// discoverSkills scans the project's own skills/ directory and the user's
+// ~/.toroid/skills (flat *.md files) and ~/.agents/skills (nested
+// <name>/SKILL.md directories) for skill files and parses only their
+// frontmatter (name, description) — never the full body — so startup cost
+// stays proportional to the number of skills, not their combined size. A
+// failure resolving the toroid dir is fatal (as before); an absent or
+// unreadable ~/.agents/skills or project skills/ dir is skipped. When the same
+// name appears in more than one source the earlier dir wins (the project's own
+// skills/ first, then the toroid dir, then ~/.agents).
+func discoverSkills(workDir string) ([]SkillMeta, error) {
 	toroidDir, err := skillsDir()
 	if err != nil {
 		return nil, err
 	}
-	dirs := []string{toroidDir}
+	var dirs []string
+	if workDir != "" {
+		dirs = append(dirs, filepath.Join(workDir, "skills"))
+	}
+	dirs = append(dirs, toroidDir)
 	if agentsDir, err := agentsSkillsDir(); err == nil {
 		dirs = append(dirs, agentsDir)
 	}
@@ -73,8 +79,18 @@ func discoverSkillsFrom(dirs []string) []SkillMeta {
 			continue
 		}
 		for _, e := range entries {
+			// os.ReadDir reports IsDir()==false for a symlink, even one that
+			// points at a directory (e.g. a skill dir symlinked into
+			// ~/.agents/skills). Stat the target so both a real directory and
+			// a directory symlink are treated as a nested <name>/SKILL.md.
+			isDir := e.IsDir()
+			if !isDir && e.Type()&os.ModeSymlink != 0 {
+				if info, err := os.Stat(filepath.Join(dir, e.Name())); err == nil {
+					isDir = info.IsDir()
+				}
+			}
 			var path string
-			if e.IsDir() {
+			if isDir {
 				path = filepath.Join(dir, e.Name(), "SKILL.md")
 			} else if strings.HasSuffix(e.Name(), ".md") {
 				path = filepath.Join(dir, e.Name())
@@ -92,7 +108,7 @@ func discoverSkillsFrom(dirs []string) []SkillMeta {
 			// Default the name from the file/dir name when the frontmatter
 			// omits it (mirrors the existing flat-file behavior).
 			if name == "" {
-				if e.IsDir() {
+				if isDir {
 					name = e.Name()
 				} else {
 					name = strings.TrimSuffix(e.Name(), ".md")
