@@ -85,6 +85,8 @@ func runOneShot(cfg config, apiKey string) error {
 		Save:                 cfg.save,
 		IncludeComputerTools: true,
 		IncludeSubagentTools: true,
+		IncludeBrowserTool:   cfg.browser,
+		AutoRenderHTML:       cfg.autoBrowser && cfg.browser,
 
 		TotalContextSize:      cfg.contextSize,
 		CompactionBufferSize:  cfg.compactBuffer,

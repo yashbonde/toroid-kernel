@@ -212,6 +212,9 @@ Use a repository-relative path. Edits apply in order; each oldString must match 
 	case "write":
 		return `Create or fully replace a file.
 Use a repository-relative path. Parent directories are created automatically. Prefer edit or multiedit for partial changes.`
+	case "browser":
+		return `Render a page and see it as images.
+Use when a page's layout, styling or runtime errors decide the next edit. Pass a path (dist/index.html) or a URL. Each image is one viewport (1280x800 by default), never the whole page, and stays in the conversation for the rest of the turn — so prefer selector for one widget, and keep maxTiles low. The result also names broken images and console errors, and writes manifest.json, dom.html and console.log to a temp directory you can read.`
 	case "skill":
 		return `Load a listed skill's full instructions.
 Use the exact listed path when the user names a skill or its description matches the task.`

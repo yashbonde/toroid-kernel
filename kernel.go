@@ -117,8 +117,16 @@ type Config struct {
 	DisableBackground bool `json:"disable_background,omitempty"`
 	// Internet opts into the Firecrawl web search/scrape capability in the
 	// compiled system prompt.
-	Internet bool            `json:"internet,omitempty" description:"enable internet search and scraping via Firecrawl in the system prompt" default:"false"`
-	Tools    *tools.Registry `json:"tools,omitempty" description:"custom tools"`
+	Internet bool `json:"internet,omitempty" description:"enable internet search and scraping via Firecrawl in the system prompt" default:"false"`
+	// IncludeBrowserTool registers the browser tool: it renders a page to
+	// viewport-sized PNG tiles so a vision model can see the result, and writes
+	// the DOM, console log and a manifest under a temp directory.
+	IncludeBrowserTool bool `json:"include_browser_tool,omitempty" description:"register the browser tool that renders pages to images"`
+	// AutoRenderHTML renders any HTML file right after write/edit writes it and
+	// attaches the images to that tool result, so the model sees the page without
+	// asking. Requires IncludeBrowserTool.
+	AutoRenderHTML bool           `json:"auto_render_html,omitempty" description:"render HTML written by write/edit and attach the images to the result"`
+	Tools          *tools.Registry `json:"tools,omitempty" description:"custom tools"`
 
 	// Skills: if unset or true, scan ~/.toroid/skills/*.md at startup for
 	// skill metadata (name + description only) and register the skill tool
@@ -261,6 +269,9 @@ func NewKernel(ctx context.Context, cfg Config) (*Kernel, error) {
 		k.Tools.Register(tools.NewBashTool(k, toolDescription("bash")))
 		k.Tools.Register(tools.NewEditTool(k, toolDescription("edit")))
 		k.Tools.Register(tools.NewMultiEditTool(k, toolDescription("multiedit")))
+	}
+	if cfg.IncludeBrowserTool {
+		k.Tools.Register(tools.NewBrowserTool(k, toolDescription("browser")))
 	}
 	if cfg.IncludeSubagentTools {
 		k.Tools.Register(tools.NewSubagentTool(k, toolDescription("subagent")))
