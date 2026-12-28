@@ -75,9 +75,11 @@ type config struct {
 	// once, emitting NDJSON events (or --plain for just the final answer),
 	// instead of starting the interactive REPL. --model/--thinking/--save all
 	// apply, since --run shares this flag set.
-	run    string
-	plain  bool
-	tokens bool
+	run         string
+	plain       bool
+	tokens      bool
+	browser     bool
+	autoBrowser bool
 
 	// lastTurn is the most recent single-turn token usage, captured from
 	// EventTurnCost so the per-turn footer reflects this turn (not the
@@ -103,6 +105,8 @@ func loadConfig() (config, string) {
 	run := flag.String("run", "", "one-shot: run this prompt, emit NDJSON events, and exit (non-interactive)")
 	plain := flag.Bool("plain", false, "with --run: print only the final assistant response as plain text, not the NDJSON event stream")
 	tokens := flag.Bool("tokens", false, "with --run: include per-step Reasoning deltas in the NDJSON stream")
+	browser := flag.Bool("browser", false, "register the browser tool so the agent can render pages and see the images")
+	autoBrowser := flag.Bool("auto-browser", false, "with --browser: render HTML files right after write/edit and attach the images")
 
 	// Context/compaction knobs
 	contextSize := flag.Int("context-size", 0, "total context window size (0 = kernel default 200000)")
@@ -147,14 +151,16 @@ func loadConfig() (config, string) {
 	}
 
 	c := config{
-		model:    modelStr,
-		workdir:  absWd,
-		thinking: toroid.Thinking(*thinking),
-		save:     *save && !*noSave,
-		trim:     120,
-		run:      strings.TrimSpace(*run),
-		plain:    *plain,
-		tokens:   *tokens,
+		model:       modelStr,
+		workdir:     absWd,
+		thinking:    toroid.Thinking(*thinking),
+		save:        *save && !*noSave,
+		trim:        120,
+		run:         strings.TrimSpace(*run),
+		plain:       *plain,
+		tokens:      *tokens,
+		browser:     *browser,
+		autoBrowser: *autoBrowser,
 
 		contextSize:    *contextSize,
 		compactBuffer:  *compactBuffer,
@@ -253,6 +259,8 @@ func newKernel(ctx context.Context, cfg *config, apiKey string, emit func(string
 		Save:                 cfg.save,
 		IncludeComputerTools: true,
 		IncludeSubagentTools: true,
+		IncludeBrowserTool:   cfg.browser,
+		AutoRenderHTML:       cfg.autoBrowser && cfg.browser,
 
 		TotalContextSize:      cfg.contextSize,
 		CompactionBufferSize:  cfg.compactBuffer,

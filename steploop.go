@@ -417,6 +417,12 @@ func (k *Kernel) runToolCalls(ctx context.Context, model Model, calls []llm.Tool
 				files = res.Files
 			}
 		}
+		// A write/edit that lands an HTML file is rendered right away, so the
+		// model sees the page in the step that produced it.
+		if autoFiles, note := k.autoRenderHTML(ctx, call, resultText); note != "" {
+			resultText += note
+			files = append(files, autoFiles...)
+		}
 		if len(files) > 0 && !model.SupportsImage() {
 			// Never ship media to a text-only model: it would either error or be
 			// silently dropped upstream while still being paid for on the wire.

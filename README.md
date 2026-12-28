@@ -33,6 +33,8 @@ one LLM step ── LiteLLM gateway or OpenAI-compatible (OpenAI direct)
 - Automatic context compaction and repeat-call protection for long tool loops.
 - Images and PDFs from Markdown paths or tool results. The model capability
   controls this.
+- A browser tool that renders a page and returns viewport-sized images, so the
+  agent can look at the HTML it just wrote.
 - An event stream and an always-on NDJSON transcript.
 - Optional SQLite storage and OpenTelemetry export.
 
@@ -286,6 +288,8 @@ The OpenAI-compatible routes use the automatic prefix cache of their provider.
 | `Thinking` | Reasoning budget: `none`, `low`, or `high` | `none` in the kernel; `low` in the CLI |
 | `IncludeComputerTools` | Register the file and shell tools | Opt-in boolean |
 | `IncludeSubagentTools` | Register `subagent` and `subagent_async` | Opt-in boolean |
+| `IncludeBrowserTool` | Register `browser`, which renders pages to images | Opt-in boolean |
+| `AutoRenderHTML` | Render HTML written by `write`/`edit` and attach the images | `false`; needs `IncludeBrowserTool` |
 | `Tools` | Host tool registry, merged at startup | None |
 | `LoadSkills` | Find the skills in `~/.toroid/skills` and `~/.agents/skills` | Enabled when unset |
 | `MCPServers` | Remote MCP servers for startup registration | None |
@@ -327,6 +331,37 @@ Set `IncludeSubagentTools: true` to expose these tools:
 Programmatic hosts can use `RunSubagent` and `SpawnBackground` directly. The
 child kernels inherit the root trace ID. Thus the delegated work stays in one
 observable trace tree.
+
+## Browser rendering
+
+Set `IncludeBrowserTool: true` to expose the `browser` tool. It renders a page
+with a real engine — WebKit on macOS, headless Chrome elsewhere — and returns
+images the model can see.
+
+- Each image is one viewport (1280x800 by default), never the whole page. A tall
+  capture is downscaled by every vision provider into an unreadable strip while
+  still costing thousands of tokens, so a long page becomes several tiles, capped
+  at three by default and eight at most.
+- `selector` captures the matching elements instead, one image each. That is the
+  cheap way to look at one widget.
+- The same call writes a structured directory under the temp directory:
+  `screenshot-NN.png`, `manifest.json` (tile offsets, page size, per-image load
+  status), `dom.html` (post-JS) and `console.log`. A later step reads those with
+  the read tool instead of rendering again. Directories older than two hours are
+  swept on the next render.
+- The result text names broken images and console errors, so "the chart is blank"
+  arrives with its cause.
+
+Set `AutoRenderHTML: true` as well and a successful `write`, `edit` or
+`multiedit` of an `.html`/`.htm` file is rendered straight away, with the images
+attached to that tool result. The model sees the page in the step that wrote it.
+
+Images stay in the conversation for the rest of the turn, which is why the tile
+cap is low. On macOS the renderer is a small Swift program built from
+`tools/browser_webkit.swift` on first use and cached under
+`~/Library/Caches/toroid/render`; it needs the Xcode command line tools. Set
+`TOROID_BROWSER_RENDERER` to use a prebuilt binary, or `TOROID_CHROME` to pick a
+Chromium binary.
 
 ## Persistence and telemetry
 
