@@ -7,6 +7,11 @@ All notable changes to toroid-kernel are documented here. This project follows
 
 ### Added
 
+- Remote MCP servers can now be declared in `~/.toroid/mcp.json` and are
+  loaded by every host at kernel startup, merged with (and never overriding)
+  `Config.MCPServers`. Header values support `${VAR}` environment expansion;
+  a malformed file fails startup, while an unreachable server is logged and
+  skipped.
 - Every outbound LLM request now carries hierarchy IDs in its JSON `metadata`:
   `transcript_id`, `chat_id`, `turn_id`, and a per-request `trace_id`. IDs roll
   over at their corresponding kernel lifecycle boundaries, including
