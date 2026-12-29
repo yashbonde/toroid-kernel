@@ -318,6 +318,28 @@ Toroid connects the remote MCP servers from `Config.MCPServers` during the kerne
 construction. Toroid adds a prefix to their tools. Then it merges the tools with
 the core registry and the host registry.
 
+Remote MCP servers can also be declared once in a config file, `~/.toroid/mcp.json`,
+and every host — the CLI and the WebUI — picks them up at kernel startup:
+
+```json
+{
+  "servers": [
+    {
+      "name": "cadence",
+      "base_url": "https://example.com/mcp",
+      "headers": {"Authorization": "Bearer ${MY_TOKEN}"}
+    }
+  ]
+}
+```
+
+`name` is optional (it prefixes the server's tools), `base_url` is required, and
+header *values* — not the URL — are expanded with environment variables, so
+secrets like `MY_TOKEN` can live in the environment. File entries never override
+servers supplied programmatically via `Config.MCPServers`. A malformed `mcp.json`
+fails kernel startup with an error naming the file; an unreachable server is
+logged and skipped, so one bad endpoint never takes down a chat.
+
 Set `IncludeSubagentTools: true` to expose these tools:
 
 - `subagent`, which does synchronous delegated work.

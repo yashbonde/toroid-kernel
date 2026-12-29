@@ -291,10 +291,20 @@ func NewKernel(ctx context.Context, cfg Config) (*Kernel, error) {
 
 	// MCP: connect each configured remote server and register its tools.
 	// Connections stay open for the kernel's lifetime and are closed in Close().
+	// Servers from ~/.toroid/mcp.json are merged in first (programmatic entries
+	// win on a name/base_url clash) so the system prompt below sees them too.
+	fileServers, err := loadMCPServers()
+	if err != nil {
+		return nil, err
+	}
+	cfg.MCPServers = mergeMCPServers(cfg.MCPServers, fileServers)
 	for _, sc := range cfg.MCPServers {
 		client, err := tools.ConnectMCPServer(ctx, k, k.Tools, sc)
 		if err != nil {
-			return nil, fmt.Errorf("mcp server %q: %w", sc.BaseURL, err)
+			// One unreachable endpoint must not take down the whole kernel —
+			// the WebUI builds a kernel per turn, so it would 500 every chat.
+			k.LogErr("mcp server %q: %v", sc.BaseURL, err)
+			continue
 		}
 		k.mcpClients = append(k.mcpClients, client)
 	}
